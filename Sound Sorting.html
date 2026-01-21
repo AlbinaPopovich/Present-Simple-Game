@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sound Sorting</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Nunito', sans-serif;
+      background-color: #f9f7ff;
+      color: #333;
+      min-height: 100vh;
+    }
+
+    .page-container {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .header {
+      padding: 20px;
+      max-width: 400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #555;
+    }
+
+    h1 {
+      font-size: 22px;
+      text-align: center;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .how-to {
+      background: none;
+      border: none;
+      color: #666;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    #rules {
+      display: none;
+      background: white;
+      padding: 16px;
+      border-radius: 12px;
+      margin-top: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* Центрирование игровой зоны */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 0 20px;
+    }
+
+    /* Слова для сортировки */
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 400px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: white;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+      user-select: none;
+    }
+    .card.selected {
+      border: 3px solid #45B7D1;
+      background: #e6f2fa;
+    }
+    .card.wrong {
+      background: #ffeaea;
+      border: 2px solid #FF6B6B;
+    }
+
+    /* Корзины — фиксированная высота */
+    .bins {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      max-width: 400px;
+      margin-bottom: 24px;
+    }
+
+    .bin {
+      background: white;
+      border-radius: 14px;
+      padding: 12px 8px 8px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 18px;
+      flex: 1;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 140px;
+      max-height: 140px;
+    }
+    .bin:hover {
+      background: #f8f9ff;
+    }
+    .bin-label {
+      margin-bottom: 6px;
+      font-size: 18px;
+    }
+    .bin-words {
+      width: 100%;
+      max-height: 90px;
+      overflow-y: auto;
+      padding: 0 4px;
+    }
+    .bin-word {
+      font-size: 14px;
+      padding: 4px 6px;
+      margin: 2px 0;
+      background: #f0f0f0;
+      border-radius: 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .bin-word.correct {
+      background: #e6f7f4;
+      border: 1px solid #4ECDC4;
+    }
+    .bin-word.wrong {
+      background: #ffeaea;
+      border: 1px solid #FF6B6B;
+    }
+    .bin-s { border-top: 4px solid #FF6B6B; }
+    .bin-z { border-top: 4px solid #4ECDC4; }
+    .bin-iz { border-top: 4px solid #45B7D1; }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      max-width: 300px;
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 12px 20px;
+      font-size: 17px;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .check-btn {
+      background: #45B7D1;
+      color: white;
+    }
+    .check-btn:hover {
+      background: #3aa8c0;
+    }
+    .again-btn {
+      background: #4ECDC4;
+      color: white;
+      display: none;
+    }
+    .again-btn:hover {
+      background: #3db8b0;
+    }
+
+    .feedback {
+      margin-top: 16px;
+      font-weight: bold;
+      text-align: center;
+      min-height: 24px;
+    }
+    .success { color: #4ECDC4; }
+    .error { color: #FF6B6B; }
+  </style>
+</head>
+<body>
+
+  <div class="page-container">
+    <div class="header">
+      <div class="top-bar">
+        <button class="back-btn" onclick="window.location.href='Root.html'">&larr;</button>
+        <h1>🧩 Sound Sorting</h1>
+        <button class="how-to" onclick="toggleRules()">How to play?</button>
+      </div>
+      <div id="rules">
+        1. Прочитай глаголы.<br>
+        2. Кликни на глагол, затем на корзину с нужным звуком: /s/, /z/ или /ɪz/.<br>
+        3. Распредели все глаголы по корзинам.<br>
+        4. Нажми «Check», чтобы проверить.
+      </div>
+    </div>
+
+    <div class="main-content">
+      <div class="cards" id="cards-container"></div>
+
+      <div class="bins">
+        <div class="bin bin-s" data-group="s" onclick="dropTo('s')">
+          <div class="bin-label">/s/</div>
+          <div class="bin-words" id="bin-s-words"></div>
+        </div>
+        <div class="bin bin-z" data-group="z" onclick="dropTo('z')">
+          <div class="bin-label">/z/</div>
+          <div class="bin-words" id="bin-z-words"></div>
+        </div>
+        <div class="bin bin-iz" data-group="iz" onclick="dropTo('iz')">
+          <div class="bin-label">/ɪz/</div>
+          <div class="bin-words" id="bin-iz-words"></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn check-btn" id="check-btn" onclick="checkAnswers()">Check</button>
+        <button class="btn again-btn" id="again-btn">Try again</button>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+    </div>
+  </div>
+
+  <script>
+    const verbs = {
+      s: ["get", "write", "make", "eat", "drink", "meet", "sleep", "take", "work"],
+      z: ["see", "ride", "come", "draw", "sing", "leave", "give", "win", "swim", "learn", "read", "buy", "say", "play", "stay", "enjoy", "go", "open"],
+      iz: ["watch", "reach", "finish", "kiss", "wash", "march", "mix", "fix", "cross", "relax"]
+    };
+
+    let currentCards = [];
+    let selectedWord = null;
+    let assignments = {};
+    let correctWords = new Set();
+
+    function toThirdPerson(verb) {
+      const endsWith = (suffix) => verb.endsWith(suffix);
+      if (
+        endsWith('s') ||
+        endsWith('ss') ||
+        endsWith('sh') ||
+        endsWith('ch') ||
+        endsWith('x') ||
+        endsWith('z') ||
+        endsWith('o')
+      ) {
+        return verb + 'es';
+      }
+      return verb + 's';
+    }
+
+    function getRandomItem(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffle(array) {
+      return [...array].sort(() => Math.random() - 0.5);
+    }
+
+    function getGroup(baseVerb) {
+      if (["s","ss","sh","ch","x","z","o"].some(s => baseVerb.endsWith(s))) {
+        return "iz";
+      }
+      const last = baseVerb.slice(-1);
+      if (['p','t','k','f'].includes(last)) return "s";
+      return "z";
+    }
+
+    function loadNewSet() {
+      const totalWords = [5, 7, 9][Math.floor(Math.random() * 3)];
+
+      let selected = [];
+      const groups = ['s', 'z', 'iz'];
+      let wordsPerGroup = Math.ceil(totalWords / 3);
+
+      for (const group of groups) {
+        const pool = [...verbs[group]];
+        shuffle(pool);
+        for (let i = 0; i < wordsPerGroup && selected.length < totalWords && pool.length > 0; i++) {
+          selected.push({ base: pool[i], group });
+        }
+      }
+
+      while (selected.length < totalWords) {
+        const group = getRandomItem(groups);
+        const word = getRandomItem(verbs[group]);
+        selected.push({ base: word, group });
+      }
+
+      selected = shuffle(selected).slice(0, totalWords);
+
+      currentCards = selected.map(item => ({
+        word: toThirdPerson(item.base),
+        correctGroup: item.group
+      }));
+
+      resetGame();
+    }
+
+    function resetGame() {
+      selectedWord = null;
+      assignments = {};
+      correctWords.clear();
+      renderCards();
+      document.getElementById('bin-s-words').innerHTML = '';
+      document.getElementById('bin-z-words').innerHTML = '';
+      document.getElementById('bin-iz-words').innerHTML = '';
+      document.getElementById('check-btn').style.display = 'block';
+      document.getElementById('again-btn').style.display = 'none';
+      document.getElementById('feedback').textContent = '';
+    }
+
+    function renderCards() {
+      const container = document.getElementById('cards-container');
+      container.innerHTML = '';
+      currentCards.forEach(item => {
+        if (!correctWords.has(item.word)) {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.textContent = item.word;
+          card.dataset.word = item.word;
+          card.onclick = () => selectWord(item.word);
+          container.appendChild(card);
+        }
+      });
+    }
+
+    function selectWord(word) {
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+      const card = document.querySelector(`.card[data-word="${word}"]`);
+      if (card) {
+        card.classList.add('selected');
+        selectedWord = word;
+      }
+    }
+
+    function dropTo(group) {
+      if (!selectedWord) return;
+
+      const card = document.querySelector(`.card[data-word="${selectedWord}"]`);
+      if (card) card.remove();
+
+      assignments[selectedWord] = group;
+
+      const wordEl = document.createElement('div');
+      wordEl.className = 'bin-word';
+      wordEl.textContent = selectedWord;
+      wordEl.dataset.word = selectedWord;
+      document.getElementById(`bin-${group}-words`).appendChild(wordEl);
+
+      selectedWord = null;
+    }
+
+    function checkAnswers() {
+      document.querySelectorAll('.card.wrong').forEach(el => el.classList.remove('wrong'));
+      document.querySelectorAll('.bin-word.wrong').forEach(el => el.classList.remove('wrong'));
+
+      let allCorrect = true;
+      let total = 0;
+
+      const remainingCards = document.querySelectorAll('.card');
+      remainingCards.forEach(card => {
+        card.classList.add('wrong');
+        allCorrect = false;
+      });
+
+      for (const item of currentCards) {
+        const assignedGroup = assignments[item.word];
+        if (!assignedGroup) {
+          allCorrect = false;
+          continue;
+        }
+        total++;
+        const wordEl = document.querySelector(`.bin-word[data-word="${item.word}"]`);
+        if (assignedGroup === item.correctGroup) {
+          if (wordEl) wordEl.classList.add('correct');
+          correctWords.add(item.word);
+        } else {
+          allCorrect = false;
+          if (wordEl) wordEl.classList.add('wrong');
+        }
+      }
+
+      const feedback = document.getElementById('feedback');
+      const againBtn = document.getElementById('again-btn');
+      if (allCorrect && total === currentCards.length) {
+        feedback.textContent = 'Well done! 🎉';
+        feedback.className = 'feedback success';
+        againBtn.textContent = 'Play again';
+        againBtn.onclick = loadNewSet; // ← новая игра!
+      } else {
+        feedback.textContent = 'Check your answers!';
+        feedback.className = 'feedback error';
+        againBtn.textContent = 'Try again';
+        againBtn.onclick = tryAgain; // ← повтор ошибок
+      }
+
+      document.getElementById('check-btn').style.display = 'none';
+      againBtn.style.display = 'block';
+    }
+
+    function tryAgain() {
+      const bins = ['bin-s-words', 'bin-z-words', 'bin-iz-words'];
+      bins.forEach(binId => {
+        const bin = document.getElementById(binId);
+        const words = Array.from(bin.querySelectorAll('.bin-word'));
+        words.forEach(wordEl => {
+          const word = wordEl.textContent;
+          if (!correctWords.has(word)) {
+            wordEl.remove();
+            delete assignments[word];
+          }
+        });
+      });
+
+      renderCards();
+      document.getElementById('check-btn').style.display = 'block';
+      document.getElementById('again-btn').style.display = 'none';
+      document.getElementById('feedback').textContent = '';
+    }
+
+    function toggleRules() {
+      const el = document.getElementById('rules');
+      el.style.display = el.style.display === 'block' ? 'none' : 'block';
+    }
+
+    loadNewSet();
+  </script>
+
+</body>
+</html>
