@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listening Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        
+        .sentence-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        
+        .sentence-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .sentence-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .sentence-text {
+            color: #2d3748;
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .play-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .play-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .play-button:active {
+            transform: scale(0.98);
+        }
+        
+        .play-button.playing {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+        
+        .icon {
+            font-size: 20px;
+        }
+        
+        .instructions {
+            background: #e6fffa;
+            border-left: 4px solid #38b2ac;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            color: #234e52;
+            font-size: 14px;
+        }
+        
+        audio {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎧 Listening Practice</h1>
+        
+        <div class="instructions">
+            <strong>Как использовать:</strong> Нажимайте на кнопку, чтобы прослушать каждое предложение. Тренируйтесь в удобном темпе!
+        </div>
+        
+        <audio id="audioPlayer" preload="auto">
+            <source src="https://r2.syntx.ai/user_360145091386885863/llms/e144fbb7f00e61241d58940013da2962_Track134.mp3" type="audio/mpeg">
+        </audio>
+        
+        <div class="sentence-card">
+            <div class="sentence-number">Предложение 1</div>
+            <div class="sentence-text">Was it cold at night?</div>
+            <button class="play-button" onclick="playSegment(36.2, 38.6, this)">
+                <span class="icon">▶</span>
+                <span>Слушать</span>
+            </button>
+        </div>
+        
+        <div class="sentence-card">
+            <div class="sentence-number">Предложение 2</div>
+            <div class="sentence-text">No, it wasn't.</div>
+            <button class="play-button" onclick="playSegment(38.9, 40.8, this)">
+                <span class="icon">▶</span>
+                <span>Слушать</span>
+            </button>
+        </div>
+        
+        <div class="sentence-card">
+            <div class="sentence-number">Предложение 3</div>
+            <div class="sentence-text">We had warm sleeping bags.</div>
+            <button class="play-button" onclick="playSegment(40.6, 43.2, this)">
+                <span class="icon">▶</span>
+                <span>Слушать</span>
+            </button>
+        </div>
+        
+        <div class="sentence-card">
+            <div class="sentence-number">Предложение 4</div>
+            <div class="sentence-text">It was very dark, but we had torches.</div>
+            <button class="play-button" onclick="playSegment(43.0, 46.9, this)">
+                <span class="icon">▶</span>
+                <span>Слушать</span>
+            </button>
+        </div>
+        
+        <div class="sentence-card">
+            <div class="sentence-number">Предложение 5</div>
+            <div class="sentence-text">One night, there was a noise outside.</div>
+            <button class="play-button" onclick="playSegment(47.1, 50.7, this)">
+                <span class="icon">▶</span>
+                <span>Слушать</span>
+            </button>
+        </div>
+        
+        <div class="sentence-card">
+            <div class="sentence-number">Предложение 6</div>
+            <div class="sentence-text">We were scared, but when we looked outside, there was only a cat.</div>
+            <button class="play-button" onclick="playSegment(50.6, 56.6, this)">
+                <span class="icon">▶</span>
+                <span>Слушать</span>
+            </button>
+</div>
+    </div>
+    
+    <script>
+        const audio = document.getElementById('audioPlayer');
+        let currentButton = null;
+        
+        function playSegment(startTime, endTime, button) {
+            if (currentButton === button && !audio.paused) {
+                audio.pause();
+                button.classList.remove('playing');
+                button.querySelector('span:last-child').textContent = 'Слушать';
+                button.querySelector('.icon').textContent = '▶';
+                currentButton = null;
+                return;
+            }
+            
+            if (currentButton) {
+                audio.pause();
+                currentButton.classList.remove('playing');
+                currentButton.querySelector('span:last-child').textContent = 'Слушать';
+                currentButton.querySelector('.icon').textContent = '▶';
+            }
+            
+            audio.currentTime = startTime;
+            audio.play();
+            button.classList.add('playing');
+            button.querySelector('span:last-child').textContent = 'Играет...';
+            button.querySelector('.icon').textContent = '⏸';
+            currentButton = button;
+            
+            const checkTime = setInterval(() => {
+                if (audio.currentTime >= endTime) {
+                    audio.pause();
+                    button.classList.remove('playing');
+                    button.querySelector('span:last-child').textContent = 'Слушать';
+                    button.querySelector('.icon').textContent = '▶';
+                    currentButton = null;
+                    clearInterval(checkTime);
+                }
+            }, 100);
+            
+            audio.onended = () => {
+                button.classList.remove('playing');
+                button.querySelector('span:last-child').textContent = 'Слушать';
+                button.querySelector('.icon').textContent = '▶';
+                currentButton = null;
+            };
+        }
+    </script>
+</body>
+</html>
